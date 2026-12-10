@@ -2,8 +2,8 @@
 
 Last updated: 2026-12-11
 Current branch: `feature/phase0-foundation`
-Overall product progress: **15%** (Phases 0 and 1 verified)
-Phase 0-5 execution progress: **22.39%** of 67 weighted points
+Overall product progress: **25%** (Phases 0, 1, and 2 verified)
+Phase 0-5 execution progress: **37.31%** of 67 weighted points
 
 ## Executable phase state
 
@@ -11,7 +11,7 @@ Phase 0-5 execution progress: **22.39%** of 67 weighted points
 |---|---:|---|---|
 | 0 | 5% | VERIFIED | Repository, environment, conventions, structure, and tracking verified |
 | 1 | 10% | VERIFIED | Exact release metadata and compliance documents recorded; trademark review remains UNVERIFIED |
-| 2 | 10% | NOT STARTED | No approved requirements or architecture yet |
+| 2 | 10% | VERIFIED | MVP requirements, architecture, API, database, security, and UI contracts documented |
 | 3 | 15% | NOT STARTED | No backend implementation yet |
 | 4 | 12% | NOT STARTED | No frontend implementation yet |
 | 5 | 15% | NOT STARTED | No adapters or controlled integrations yet |
