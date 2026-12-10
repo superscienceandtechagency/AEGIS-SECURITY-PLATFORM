@@ -1,0 +1,40 @@
+# Local environment
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+.coverage
+.vite/
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and runtime data
+*.log
+*.pid
+*.pid.lock
+.aegis/
+
+# Secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
