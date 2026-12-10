@@ -1,0 +1,9 @@
+# Blockers
+
+No blockers are currently unresolved.
+
+## External verification requirements
+
+- Real Wazuh verification requires accessible authorized Wazuh endpoints and credentials.
+- Real Nuclei verification requires an explicitly authorized controlled target and a safe execution environment.
+- License review may require qualified legal judgment for ambiguous obligations.
