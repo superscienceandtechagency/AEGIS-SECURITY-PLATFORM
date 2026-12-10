@@ -2,8 +2,8 @@
 
 Last updated: 2026-12-11
 Current branch: `feature/phase0-foundation`
-Overall product progress: **25%** (Phases 0, 1, and 2 verified)
-Phase 0-5 execution progress: **37.31%** of 67 weighted points
+Overall product progress: **40%** (Phases 0, 1, 2, and 3 verified)
+Phase 0-5 execution progress: **59.70%** of 67 weighted points
 
 ## Executable phase state
 
@@ -12,8 +12,8 @@ Phase 0-5 execution progress: **37.31%** of 67 weighted points
 | 0 | 5% | VERIFIED | Repository, environment, conventions, structure, and tracking verified |
 | 1 | 10% | VERIFIED | Exact release metadata and compliance documents recorded; trademark review remains UNVERIFIED |
 | 2 | 10% | VERIFIED | MVP requirements, architecture, API, database, security, and UI contracts documented |
-| 3 | 15% | NOT STARTED | No backend implementation yet |
-| 4 | 12% | NOT STARTED | No frontend implementation yet |
+| 3 | 15% | VERIFIED | FastAPI core, SQLite/PostgreSQL-ready persistence, migrations, auth, organization filtering, assets, findings, and tests verified |
+| 4 | 12% | IN PROGRESS | React/TypeScript frontend scaffolding is the next implementation unit |
 | 5 | 15% | NOT STARTED | No adapters or controlled integrations yet |
 | 6 | 10% | NOT STARTED | Outside current execution scope |
 | 7 | 8% | NOT STARTED | Outside current execution scope |

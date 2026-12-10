@@ -15,3 +15,7 @@ No implementation tests exist yet.
 | 2026-12-11 | Nuclei official release/license query | PASS | `v3.11.1`; MIT license text verified |
 | 2026-12-11 | Nuclei templates release/license query | PASS | `v10.5.4`; MIT repository license metadata |
 | 2026-12-11 | Phase 2 specification presence check | PASS | Product, architecture, API, database, security, and UI documents present |
+| 2026-12-11 | `.venv/bin/python -m pytest -q` | PASS | 12 tests passed |
+| 2026-12-11 | Backend coverage gate | PASS | 90.29% app coverage; required 80% threshold passed |
+| 2026-12-11 | Alembic upgrade/downgrade/upgrade | PASS | Core tables created and dropped/recreated correctly |
+| 2026-12-11 | Live Uvicorn health verification | PASS | `/health/live`, `/health/ready`, and `/openapi.json` returned expected responses |

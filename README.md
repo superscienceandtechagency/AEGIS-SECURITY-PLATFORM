@@ -32,7 +32,21 @@ The repository is in Phase 0 foundation setup. Progress is tracked in `PROJECT_S
 cp .env.example .env
 ```
 
-Backend and frontend development commands will be documented after their project scaffolds are implemented.
+## Backend development
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[test]"
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Backend verification:
+
+```bash
+.venv/bin/python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80 -q
+.venv/bin/python -m compileall -q app alembic
+```
 
 ## Git workflow
 

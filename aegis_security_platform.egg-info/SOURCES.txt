@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+aegis_security_platform.egg-info/PKG-INFO
+aegis_security_platform.egg-info/SOURCES.txt
+aegis_security_platform.egg-info/dependency_links.txt
+aegis_security_platform.egg-info/requires.txt
+aegis_security_platform.egg-info/top_level.txt
+tests/test_authorization.py
+tests/test_findings.py
+tests/test_health.py
