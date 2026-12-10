@@ -19,3 +19,6 @@ No implementation tests exist yet.
 | 2026-12-11 | Backend coverage gate | PASS | 90.29% app coverage; required 80% threshold passed |
 | 2026-12-11 | Alembic upgrade/downgrade/upgrade | PASS | Core tables created and dropped/recreated correctly |
 | 2026-12-11 | Live Uvicorn health verification | PASS | `/health/live`, `/health/ready`, and `/openapi.json` returned expected responses |
+| 2026-12-11 | Frontend Vitest suite | PASS | 2 component tests passed |
+| 2026-12-11 | Frontend lint/build | PASS | Oxlint passed; Vite production build passed |
+| 2026-12-11 | Integrated preview and login check | PASS | Vite preview and `/health/ready` responded; login returned an access token |
