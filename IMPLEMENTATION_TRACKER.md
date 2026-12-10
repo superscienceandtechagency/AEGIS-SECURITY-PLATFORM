@@ -13,4 +13,4 @@ Status values: NOT STARTED, IN PROGRESS, IMPLEMENTED, VERIFIED, BLOCKED, DEFERRE
 | P2-REQUIREMENTS | Product requirements and architecture | 10.0 | VERIFIED | Six Phase 2 specification documents reviewed against MVP scope |
 | P3-BACKEND | Backend and AEGIS core | 15.0 | VERIFIED | 12 tests pass; 90.29% app coverage; migrations and live health pass |
 | P4-FRONTEND | Frontend dashboard | 12.0 | VERIFIED | 2 component tests pass; lint and production build pass; preview responds |
-| P5-INTEGRATIONS | Wazuh and Nuclei integrations | 15.0 | IN PROGRESS | Adapter contracts and mock verification remain |
+| P5-INTEGRATIONS | Wazuh and Nuclei integrations | 15.0 | IN PROGRESS | 6 adapter tests pass; 10/15 scope credit implemented; real-service work remains BLOCKED |

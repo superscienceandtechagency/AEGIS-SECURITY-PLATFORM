@@ -2,8 +2,8 @@
 
 Last updated: 2026-12-11
 Current branch: `feature/phase0-foundation`
-Overall product progress: **52%** (Phases 0 through 4 verified)
-Phase 0-5 execution progress: **77.61%** of 67 weighted points
+Overall product progress: **62%** (Phase 5 partially verified)
+Phase 0-5 execution progress: **92.54%** of 67 weighted points
 
 ## Executable phase state
 
@@ -14,7 +14,7 @@ Phase 0-5 execution progress: **77.61%** of 67 weighted points
 | 2 | 10% | VERIFIED | MVP requirements, architecture, API, database, security, and UI contracts documented |
 | 3 | 15% | VERIFIED | FastAPI core, SQLite/PostgreSQL-ready persistence, migrations, auth, organization filtering, assets, findings, and tests verified |
 | 4 | 12% | VERIFIED | React login and API-backed dashboard pass tests, lint, build, and preview |
-| 5 | 15% | IN PROGRESS | Adapter contract and mock tests are the next implementation unit |
+| 5 | 15% | IN PROGRESS | Mock adapter contracts pass; real Wazuh/Nuclei verification is BLOCKED by unavailable services and authorization |
 | 6 | 10% | NOT STARTED | Outside current execution scope |
 | 7 | 8% | NOT STARTED | Outside current execution scope |
 | 8 | 8% | NOT STARTED | Outside current execution scope |

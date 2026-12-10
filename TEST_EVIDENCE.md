@@ -22,3 +22,4 @@ No implementation tests exist yet.
 | 2026-12-11 | Frontend Vitest suite | PASS | 2 component tests passed |
 | 2026-12-11 | Frontend lint/build | PASS | Oxlint passed; Vite production build passed |
 | 2026-12-11 | Integrated preview and login check | PASS | Vite preview and `/health/ready` responded; login returned an access token |
+| 2026-12-11 | Integration adapter suite | PASS | 6 Wazuh/Nuclei mock and scope tests passed |
