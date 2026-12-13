@@ -1,4 +1,4 @@
-from app.intelligence import normalize_severity, calculate_risk
+from app.intelligence import calculate_risk, normalize_severity
 
 
 def test_normalize_known_severity() -> None:

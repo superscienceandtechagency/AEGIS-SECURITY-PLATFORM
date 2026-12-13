@@ -4,21 +4,23 @@ version = "0.1.0"
 description = "Unified defensive cybersecurity operations platform"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.115,<1",
-  "uvicorn[standard]>=0.34,<1",
-  "SQLAlchemy>=2.0,<3",
-  "alembic>=1.14,<2",
-  "pydantic-settings>=2.7,<3",
-  "passlib[bcrypt]>=1.7,<2",
-  "python-jose[cryptography]>=3.3,<4",
-  "psycopg[binary]>=3.2,<4",
-  "httpx>=0.28,<1",
+  "fastapi==0.167.0",
+  "uvicorn[standard]==0.56.0",
+  "SQLAlchemy==2.1.10",
+  "alembic==1.20.1",
+  "pydantic-settings==2.16.4",
+  "passlib[bcrypt]==1.9.6",
+  "PyJWT==2.15.1",
+  "psycopg[binary]==3.3.10",
+  "httpx==0.29.0",
 ]
 
 [project.optional-dependencies]
 test = [
-  "pytest>=8.3,<9",
-  "pytest-cov>=6,<7",
+  "pytest==9.2.0",
+  "pytest-cov==6.3.0",
+  "ruff==0.17.7",
+  "pip-audit==2.10.1",
 ]
 
 [tool.pytest.ini_options]

@@ -20,7 +20,7 @@
 | Assets | `GET/POST /assets`, `GET/PATCH/DELETE /assets/{id}` |
 | Events | `GET /events`, `GET /events/{id}` |
 | Findings | `GET /findings`, `GET/PATCH /findings/{id}` |
-| Scans | `GET/POST /scans`, `GET /scans/{id}`, `POST /scans/{id}/cancel` |
+| Scans | `GET/POST /scans`, `POST /scans/{id}/cancel` |
 | Integrations | `GET/POST /integrations`, `GET/PATCH/DELETE /integrations/{id}`, `POST /integrations/{id}/health` |
 | Reports | `GET/POST /reports`, `GET /reports/{id}` |
 | Audit | `GET /audit-events` |
@@ -41,5 +41,5 @@
 
 - Organization ID is derived from authenticated membership and never accepted as a sole trust boundary.
 - Mutating operations require explicit permissions.
-- Scan creation requires target ownership records and explicit approval.
+- Scan creation requires explicit approval and a loopback-only target; result summaries are included in the organization-scoped scan list.
 - Integration secrets are write-only and omitted from read responses.

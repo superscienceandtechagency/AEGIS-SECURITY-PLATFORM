@@ -45,3 +45,10 @@ This roadmap covers phase 0 through phase 5. Overall product scope remains 100%;
 2. Add Wazuh health, agent, and event workflows.
 3. Add Nuclei authorization, scope, execution, and ingestion.
 4. Verify mocks and any authorized real services.
+
+## Remaining phases
+
+- Phase 6: Deployment hardening and independent operations — Docker isolation implemented; production qualification remains.
+- Phase 7: Production observability and release controls — NOT STARTED.
+- Phase 8: Operational integrations and automation — partially represented by adapters; external verification blocked.
+- Phase 9: Final external validation and production qualification — BLOCKED - EXTERNAL DEPENDENCY.
