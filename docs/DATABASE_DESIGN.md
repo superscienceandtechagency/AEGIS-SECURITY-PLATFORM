@@ -13,7 +13,8 @@
 - `finding_assets`: asset/finding association.
 - `finding_sources`: source-specific identifiers and evidence.
 - `scan_authorizations`: owner, scope, approvals, and expiration.
-- `scan_jobs`: target scope, adapter, status, timestamps, and audit context.
+- `scan_jobs`: organization, approved local target, queued/running/terminal state, JSON result summary, error reason, worker lease, and completion timestamps.
+- `findings.scan_job_id`: optional foreign key linking a normalized finding to its originating scan.
 - `reports`: report metadata and content reference.
 - `audit_events`: actor, organization, action, target, result, and request context.
 

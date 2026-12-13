@@ -1,0 +1,56 @@
+name: aegis-security-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: aegis
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the Compose environment file}
+    volumes:
+      - aegis-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis -d aegis"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.backend
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-aegis}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the Compose environment file}@postgres:5432/aegis
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the Compose environment file}
+      ADMIN_EMAIL: ${AEGIS_ADMIN_EMAIL:?Set AEGIS_ADMIN_EMAIL in the Compose environment file}
+      ADMIN_PASSWORD: ${AEGIS_ADMIN_PASSWORD:?Set AEGIS_ADMIN_PASSWORD in the Compose environment file}
+      CORS_ORIGINS: http://127.0.0.1:5174,http://localhost:5174
+      NUCLEI_BIN: ${NUCLEI_BIN:-nuclei}
+      NUCLEI_TIMEOUT_SECONDS: ${NUCLEI_TIMEOUT_SECONDS:-300}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5174:80"
+    restart: unless-stopped
+
+volumes:
+  aegis-postgres:

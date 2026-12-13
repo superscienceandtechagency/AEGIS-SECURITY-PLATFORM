@@ -31,7 +31,7 @@ Audit date: 2026-12-11
 - Templates: MIT according to the GitHub license metadata for the official templates repository.
 - Security implications: unrestricted target input can enable unauthorized scanning; code templates, headless mode, and fuzzing must remain disabled unless separately approved.
 - Integration decision: **INTEGRATE** through a highly constrained adapter with authorization, target ownership, scope validation, explicit approval, isolation, timeout, and audit requirements.
-- Blocker: no executable Nuclei binary or authorized controlled target is present in this environment.
+- Local application execution is verified through the durable worker and controlled fake executable tests. The Docker backend does not bundle Nuclei; real-binary verification and an explicitly authorized local target remain blocked.
 
 ## Integration decisions
 
