@@ -1,112 +1,124 @@
 # AEGIS SECURITY PLATFORM
 
-**Enterprise-oriented security operations and vulnerability management.**
+**Enterprise-oriented security operations and vulnerability management**
 
-AEGIS is a defensive cybersecurity platform for organization-scoped asset visibility, normalized security findings, explicitly approved scan jobs, operational reporting, integration health, and auditable security activity.
+AEGIS is a defensive cybersecurity platform for organization-scoped asset visibility, normalized vulnerability findings, explicitly approved scan jobs, operational reporting, integration health, audit history, and tenant administration.
 
-[Documentation](#documentation) · [Architecture](#system-architecture) · [Verification](#testing-and-verification) · [Docker deployment](#docker-deployment) · [Project status](#project-status)
+[Documentation](#documentation) · [Architecture](#system-architecture) · [Installation](#installation) · [Testing](#testing-and-verification) · [Project status](#project-status)
 
 <p align="center">
-  <img src="docs/screenshots/final/dashboard-desktop.png" alt="AEGIS SECURITY PLATFORM dashboard displaying assets, findings, active scans, severity distribution, security events, and integration health" width="100%">
+  <img src="docs/screenshots/final/dashboard-desktop.png" alt="AEGIS SECURITY PLATFORM dashboard showing assets, findings, active scans, severity distribution, security events, and integration health" width="100%">
 </p>
 
-**Repository status:** implementation in progress, with backend and browser workflows locally verified.
+**Repository status:** implementation is locally verified in source, unit, integration, and browser tests.
 **Deployment status:** not production-qualified.
 **External integrations:** Wazuh and Nuclei adapters exist; live external verification remains pending.
 
 <p>
   <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.167.0-009688?logo=fastapi&logoColor=white">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=0A1929">
+  <img alt="React" src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=0A1929">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white">
-  <img alt="Docker" src="https://img.shields.io/badge/Docker%20Compose-Independent%20Stack-2496ED?logo=docker&logoColor=white">
+  <img alt="Docker Compose" src="https://img.shields.io/badge/Docker%20Compose-Independent%20Stack-2496ED?logo=docker&logoColor=white">
 </p>
 
 ## Contents
 
-- [Executive overview](#executive-overview)
-- [Platform overview](#platform-overview)
-- [Core capabilities](#core-capabilities)
+- [Project overview](#project-overview)
+- [Platform screenshot showcase](#platform-screenshot-showcase)
+- [Features and capabilities](#features-and-capabilities)
 - [System architecture](#system-architecture)
-- [Backend architecture](#backend-architecture)
-- [Frontend architecture](#frontend-architecture)
+- [Backend and frontend architecture](#backend-and-frontend-architecture)
 - [Authentication and authorization](#authentication-and-authorization)
-- [Organization isolation](#organization-isolation)
+- [Organization and tenant isolation](#organization-and-tenant-isolation)
 - [Asset and finding management](#asset-and-finding-management)
 - [Scan execution lifecycle](#scan-execution-lifecycle)
 - [Database and migrations](#database-and-migrations)
-- [API surface](#api-surface)
+- [API documentation](#api-documentation)
 - [Security controls](#security-controls)
-- [Docker architecture](#docker-architecture)
 - [Technology stack](#technology-stack)
-- [Testing and verification](#testing-and-verification)
-- [Wazuh and Nuclei integrations](#wazuh-and-nuclei-integrations)
+- [Docker architecture](#docker-architecture)
+- [Prerequisites](#prerequisites)
 - [Installation](#installation)
-- [Docker deployment](#docker-deployment)
-- [Project status](#project-status)
+- [Local development commands](#local-development-commands)
+- [Testing and verification](#testing-and-verification)
+- [Wazuh and Nuclei integration status](#wazuh-and-nuclei-integration-status)
+- [Project status and known limitations](#project-status-and-known-limitations)
+- [Repository structure](#repository-structure)
 - [Documentation](#documentation)
+- [Contribution and Git workflow](#contribution-and-git-workflow)
+- [License](#license)
 
 ---
 
-## Executive overview
+## Project overview
 
-AEGIS is built to make defensive security operations understandable from one organization-scoped interface: inventory assets, normalize findings, execute constrained scans, track operational state, generate reports, and preserve actor-visible audit events.
+AEGIS centralizes defensive security operations around organization-owned data.
 
-The implementation is not a rebrand of Wazuh or Nuclei. Those engines remain separate external technologies; AEGIS owns the application core, tenant boundaries, workflows, worker lifecycle, persistence model, normalized records, API contracts, and operator experience around them.
+The platform combines:
 
-The platform is structured as a modular monolith:
+- asset inventory and ownership,
+- normalized security findings,
+- explicitly approved scan jobs,
+- database-backed scan execution,
+- persisted reports and CSV export,
+- integration health status,
+- organization-scoped audit events,
+- role-aware operator navigation.
 
-- a React and TypeScript operator interface,
-- a versioned FastAPI service,
-- organization-scoped SQLAlchemy persistence,
-- Alembic-managed PostgreSQL migrations,
-- a database-backed scan worker,
-- independent Wazuh and Nuclei adapter contracts,
-- Docker Compose deployment under a dedicated `aegis-security-platform` project name.
+AEGIS is not a rebrand of Wazuh or Nuclei. Wazuh and Nuclei remain external technologies. AEGIS owns the application core around them: tenant boundaries, APIs, persistence, workflow state, normalized records, authorization, result relationships, worker lifecycle, audit history, and operator experience.
+
+The implementation is organized as a modular monolith:
+
+```mermaid
+flowchart LR
+    Browser[React and TypeScript UI] -->|HTTP JSON| Nginx[Nginx reverse proxy]
+    Nginx --> API[FastAPI application]
+    API --> DB[(PostgreSQL)]
+    API --> Auth[Users memberships and roles]
+    API --> Worker[Database-backed scan worker]
+    Worker --> Nuclei[Nuclei adapter]
+    Nuclei -. loopback subprocess .-> Binary[Installed Nuclei binary]
+    API --> Wazuh[Wazuh adapter]
+    Wazuh -. external REST API .-> WazuhServer[Wazuh server]
+    API --> Audit[Reports and audit records]
+```
 
 ---
 
-## Platform overview
+## Platform screenshot showcase
 
-### Live application views
+### Main operating views
 
 <p align="center">
   <img src="docs/screenshots/final/login-desktop.png" alt="AEGIS SECURITY PLATFORM login screen" width="49%">
-  <img src="docs/screenshots/final/dashboard-desktop.png" alt="AEGIS SECURITY PLATFORM security operations dashboard" width="49%">
+  <img src="docs/screenshots/final/dashboard-desktop.png" alt="AEGIS SECURITY PLATFORM operations dashboard" width="49%">
 </p>
-
-### Asset and vulnerability operations
 
 | Assets | Findings |
 |---|---|
 | <img src="docs/screenshots/final/assets-desktop.png" alt="AEGIS asset inventory screen" width="100%"> | <img src="docs/screenshots/final/findings-desktop.png" alt="AEGIS vulnerability findings screen" width="100%"> |
 
-### Scan and intelligence operations
-
-| Authorized scans | Integrations |
+| Scans | Integrations |
 |---|---|
-| <img src="docs/screenshots/final/scans-desktop.png" alt="AEGIS scan operations and execution status screen" width="100%"> | <img src="docs/screenshots/final/integrations-desktop.png" alt="AEGIS Wazuh and Nuclei integration status screen" width="100%"> |
+| <img src="docs/screenshots/final/scans-desktop.png" alt="AEGIS scan operations screen" width="100%"> | <img src="docs/screenshots/final/integrations-desktop.png" alt="AEGIS integration status screen" width="100%"> |
 
-### Reporting and administration
-
-| Reports | Audit history | Organization users |
+| Reports | Audit | Users |
 |---|---|---|
-| <img src="docs/screenshots/final/reports-desktop.png" alt="AEGIS reports screen" width="100%"> | <img src="docs/screenshots/final/audit-desktop.png" alt="AEGIS security audit history screen" width="100%"> | <img src="docs/screenshots/final/users-desktop.png" alt="AEGIS organization user administration screen" width="100%"> |
+| <img src="docs/screenshots/final/reports-desktop.png" alt="AEGIS reports screen" width="100%"> | <img src="docs/screenshots/final/audit-desktop.png" alt="AEGIS audit history screen" width="100%"> | <img src="docs/screenshots/final/users-desktop.png" alt="AEGIS organization user administration screen" width="100%"> |
 
-The screenshots are actual browser captures from a disposable verification environment. They contain local or synthetic records and must not be interpreted as live security telemetry.
-
-### Responsive layout
+### Responsive layouts
 
 <p align="center">
   <img src="docs/screenshots/final/dashboard-tablet.png" alt="AEGIS dashboard at a tablet viewport" width="49%">
   <img src="docs/screenshots/final/dashboard-mobile.png" alt="AEGIS dashboard at a mobile viewport" width="49%">
 </p>
 
-Additional screen captures:
+Additional actual browser captures:
 
-- [Login](docs/screenshots/final/login-desktop.png)
 - [Settings](docs/screenshots/final/settings-desktop.png)
+- [Login](docs/screenshots/final/login-desktop.png)
 - [Assets](docs/screenshots/final/assets-desktop.png)
 - [Findings](docs/screenshots/final/findings-desktop.png)
 - [Scans](docs/screenshots/final/scans-desktop.png)
@@ -115,71 +127,76 @@ Additional screen captures:
 - [Reports](docs/screenshots/final/reports-desktop.png)
 - [Users](docs/screenshots/final/users-desktop.png)
 
+The screenshots come from disposable browser verification environments. They contain local or synthetic records and must not be interpreted as live telemetry or a connected external integration.
+
 ---
 
-## Core capabilities
+## Features and capabilities
 
-| Capability | Implemented engineering |
+| Area | Implemented capability |
 |---|---|
-| Asset inventory | Organization-owned asset records, registration, filtering, detail lookup, updates, deletion, and audit events |
-| Vulnerability findings | Severity normalization, source provenance, asset association, duplicate detection, status updates, filtering, and organization-scoped queries |
-| Scan operations | Explicit approval, loopback-only scope, durable queued/running states, worker leases, cancellation, timeout handling, and result persistence |
-| Reporting | Database-backed report summaries, real asset and finding counts, and organization-scoped CSV export |
-| Auditability | Actor, organization, action, target, and timestamp-oriented audit events |
-| Administration | Organization membership, role assignment, current database-backed role checks, user creation, and role-aware navigation |
-| Integration boundaries | Independent Wazuh and Nuclei adapters with explicit configuration, health, authentication, normalization, and error contracts |
+| Asset inventory | Organization-owned registration, search, detail lookup, updates, deletion, and audit events |
+| Findings | Severity normalization, source provenance, asset association, duplicate detection, status updates, filtering, and risk-score calculation |
+| Scan operations | Explicit approval, loopback-only scope, queued/running states, worker leases, timeout, cancellation, result persistence, and recovery |
+| Reports | Database-backed summaries, real asset/finding counts, and organization-scoped CSV export |
+| Audit | Actor, organization, action, target, timestamp, and result-oriented activity records |
+| Administration | Database-backed membership and role assignment, user creation, role-aware navigation, and permission-aware action controls |
+| Integrations | Independent Wazuh and Nuclei adapter contracts with configuration, health, authentication, normalization, and explicit error handling |
 
-Capabilities are exposed through FastAPI and a React operator shell. API authorization and tenant boundaries are enforced server-side; frontend permission-aware controls are not the sole authorization mechanism.
+Frontend permissions improve navigation and interaction clarity but do not replace server-side authorization.
 
 ---
 
 ## System architecture
 
-```mermaid
-flowchart LR
-    Browser[React and TypeScript UI] -->|HTTP JSON| Proxy[Nginx reverse proxy]
-    Proxy --> API[FastAPI application]
-    API --> DB[(PostgreSQL)]
-    API --> Memberships[Organizations and memberships]
-    API --> Worker[Database-backed scan worker]
-    Worker --> Nuclei[Nuclei adapter]
-    Nuclei -. authorized local subprocess .-> NucleiHost[Installed Nuclei binary]
-    API --> Wazuh[Wazuh adapter]
-    Wazuh -. external API .-> WazuhServer[Wazuh server]
-    API --> Audit[(Audit and report records)]
-```
+The Docker deployment contains three application services:
 
-The Docker deployment places PostgreSQL, the backend, and nginx in the dedicated `aegis-security-platform` Compose project. PostgreSQL owns transactional application data. The scan worker shares the application database and claims approved jobs atomically.
+| Service | Responsibility |
+|---|---|
+| `postgres` | PostgreSQL 16 transactional persistence |
+| `backend` | FastAPI API, authentication, authorization, integrations, and scan worker |
+| `frontend` | Nginx-served React production build |
 
-### Backend architecture
+The backend and frontend bind to loopback host ports by default:
 
-The backend is implemented in `app/` around:
+- frontend: `127.0.0.1:5174`
+- backend: `127.0.0.1:8000`
+- PostgreSQL: `5432`
 
-- typed Pydantic settings,
-- FastAPI application and route registration,
-- SQLAlchemy 2.1 models and sessions,
-- Alembic migrations,
-- PBKDF2-SHA256 password hashing,
-- JWT access tokens and HTTP-only session cookies,
-- database-backed account and membership revalidation,
-- organization-scoped CRUD dependencies,
-- role and permission enforcement,
-- Wazuh and Nuclei adapters,
-- a daemon scan worker with worker-specific leases.
+PostgreSQL data is retained in the named `aegis-postgres` Compose volume.
 
-### Frontend architecture
+---
 
-The frontend is a React 19 application built with TypeScript and Vite:
+## Backend and frontend architecture
 
-- hash-routed operator screens,
+### Backend
+
+The backend is implemented under `app/`:
+
+- `app/config.py`: typed environment configuration and startup validation,
+- `app/database.py`: SQLAlchemy engine, session, and database initialization,
+- `app/models.py`: organizations, users, roles, memberships, assets, findings, scan jobs, reports, audit events, and revoked sessions,
+- `app/main.py`: FastAPI application, API routes, authentication, authorization, and HTTP middleware,
+- `app/authz.py`: organization-membership helpers,
+- `app/intelligence.py`: severity normalization and risk scoring,
+- `app/integrations.py`: Wazuh and Nuclei adapters,
+- `app/scan_worker.py`: durable database job claiming, lease recovery, cancellation, and result persistence.
+
+Backend technologies include FastAPI, SQLAlchemy, Alembic, Pydantic Settings, PyJWT, Passlib, and psycopg.
+
+### Frontend
+
+The frontend is a React 19 and TypeScript application built with Vite:
+
+- hash-routed operational screens,
 - cookie-based session requests,
-- API-backed loading, empty, success, and error states,
 - role-aware primary navigation,
-- writable action controls gated by role,
+- API-backed loading and error states,
+- accessible labels and focus indicators,
 - responsive tables and mobile navigation,
-- skip-link and focus styles,
-- component tests in Vitest,
-- Chromium workflow and axe checks in Playwright.
+- Vitest component tests,
+- Playwright browser workflows,
+- `@axe-core/playwright` accessibility checks.
 
 ---
 
@@ -192,47 +209,56 @@ Authentication supports:
 - HTTP-only, Strict-SameSite session cookies,
 - bearer access tokens for API workflows,
 - refresh-session token rotation,
-- server-side logout session revocation,
+- server-side logout revocation,
 - login throttling,
-- active-account revalidation on each protected request,
-- organization membership and current role revalidation.
+- active-user revalidation,
+- current organization membership and role revalidation.
 
-Authorization uses named role permissions. Current implementation roles are:
+Current roles:
 
-| Role | Operational scope |
+| Role | Scope |
 |---|---|
 | `organization_admin` | Full organization administration, including user management |
-| `security_analyst` | Asset, finding, scan, report, audit, and integration operations permitted by the backend permission map |
-| `scan_operator` | Asset and finding reads plus scan operations and integration reads |
+| `security_analyst` | Permitted asset, finding, scan, report, audit, and integration operations |
+| `scan_operator` | Asset and finding reads plus permitted scan and integration operations |
 | `auditor` | Read-only asset, finding, scan, report, audit, and integration access |
 
-Role claims inside a token are not the final authorization source. Protected requests inspect the active user and current membership/role in the database.
+Role claims in a token are not the final authorization source. Protected requests re-read the active account and current membership/role from the database.
 
 ---
 
-## Organization isolation
+## Organization and tenant isolation
 
-Every tenant-owned operation is expected to carry the organization derived from authenticated database-backed membership.
+Tenant-owned database queries derive the organization from authenticated database-backed membership. The implementation applies organization predicates to assets, findings, scans, reports, audit records, events, integrations, and organization users.
 
-The implemented API applies organization predicates to assets, findings, scans, reports, audit records, events, integrations, and organization users. Cross-organization and cross-tenant regression coverage includes asset, finding, scan, report, export, and audit behavior.
-
-Organization ownership remains server-derived rather than accepted as a caller-selected trust boundary.
+Cross-organization behavior is covered for protected resources including assets and findings. The frontend does not accept an organization identifier as a trust boundary.
 
 ---
 
 ## Asset and finding management
 
-Assets are organization-owned records for names, types, hostnames, IP values, status, and timestamps. Findings normalize source-specific vulnerabilities into a shared representation with severity, source provenance, source identifier, risk score, status, evidence, and optional asset association.
+Assets represent organization-owned names, types, hostnames, IP addresses, status, and timestamps.
 
-Finding writes apply duplicate-source identity checks. Finding and asset reads use organization predicates. Severity normalization and risk scoring are implemented in AEGIS, with the documented risk model not represented as a CVSS certification.
+Findings normalize source-specific vulnerability data into common fields:
+
+- title,
+- severity,
+- source and source identifier,
+- asset identifier or association,
+- evidence,
+- risk score,
+- status,
+- optional scan-job origin.
+
+Finding writes detect duplicate source-specific identities. Finding and asset reads enforce organization ownership.
+
+The initial risk model is severity-derived and test-covered; it is not presented as a certified CVSS or compliance score.
 
 ---
 
 ## Scan execution lifecycle
 
-The scan API does not treat queue insertion as proof of execution.
-
-The lifecycle is:
+Queue insertion is not treated as proof of execution.
 
 ```text
 Authorized API request
@@ -241,7 +267,7 @@ Approved ScanJob persisted
         ↓
 Atomic worker claim and running lease
         ↓
-NucleiAdapter scope and binary checks
+Scope and binary validation
         ↓
 Controlled subprocess execution
         ↓
@@ -260,20 +286,20 @@ The worker:
 - records worker identity and lease expiry,
 - terminates controlled subprocesses on timeout or cancellation,
 - persists completed, failed, and cancelled states,
-- links normalized findings to their scan job,
-- leaves missing binaries and malformed output as explicit failures.
+- links findings to scan jobs,
+- reports missing binaries and malformed output explicitly.
 
-The configured scope accepts only `localhost` and `127.0.0.1` over HTTP or HTTPS. Public and arbitrary target scanning is not exposed.
+Configured Nuclei scope accepts only `localhost` and `127.0.0.1` over HTTP or HTTPS. Public-target scanning is not exposed.
 
-Real Nuclei execution has not been verified against an actual binary and authorized target.
+Real Nuclei execution requires a trusted binary and an explicitly authorized local target.
 
 ---
 
 ## Database and migrations
 
-PostgreSQL is the Docker deployment database. SQLite is supported for local tests and disposable verification.
+PostgreSQL is the Docker deployment database. SQLite is supported for local and disposable testing.
 
-Alembic migrations currently form this source chain:
+The source migration chain is:
 
 ```text
 b36fb2536d81
@@ -284,19 +310,25 @@ b36fb2536d81
                       └─ f9b37cscan
 ```
 
-The source migration head is `f9b37cscan`. The migration only adds scan execution fields and an optional finding-to-scan foreign key for this final step.
+Source migration head: `f9b37cscan`.
 
-The currently running PostgreSQL deployment remained at `e2f8b6session` during verification. It was not migrated or restarted.
+The final migration adds scan execution state and an optional finding-to-scan relationship. It was verified on disposable SQLite and PostgreSQL databases.
 
-A disposable PostgreSQL migration and SQL dump/restore test passed on PostgreSQL 16. The dump/restore preserved one organization and one asset and restored the `f9b37cscan` Alembic version.
+The currently running PostgreSQL deployment was last observed at `e2f8b6session`. It was not migrated or restarted as part of local verification.
 
 ---
 
-## API surface
+## API documentation
 
-FastAPI exposes `/api/v1` routes plus health endpoints.
+FastAPI generates the OpenAPI document. When the backend is running, it is available at:
 
-| Area | Implemented routes |
+```text
+http://127.0.0.1:8000/docs
+```
+
+Primary implemented route families:
+
+| Area | Routes |
 |---|---|
 | Health | `GET /health/live`, `GET /health/ready` |
 | Authentication | `POST /auth/login`, `POST /auth/logout`, `POST /auth/refresh`, `GET /auth/me` |
@@ -309,7 +341,7 @@ FastAPI exposes `/api/v1` routes plus health endpoints.
 | Audit | `GET /audit` |
 | Integrations | `GET /integrations` |
 
-OpenAPI documentation is generated by FastAPI and is available at `/docs` when the backend is running.
+These routes are relative to `/api/v1`.
 
 ---
 
@@ -318,49 +350,27 @@ OpenAPI documentation is generated by FastAPI and is available at `/docs` when t
 Implemented controls include:
 
 - fail-closed required Compose credentials,
-- JWT signing-secret minimum length and placeholder rejection,
+- JWT secret minimum length and placeholder rejection,
 - database-backed account, membership, role, and revoked-session checks,
 - bearer and cookie logout revocation,
 - PBKDF2-SHA256 password hashing,
 - organization-scoped SQL predicates,
 - role-based API permissions,
 - login throttling,
-- secure cookie options,
-- Strict-SameSite cookie behavior,
+- HTTP-only and Strict-SameSite session cookies,
 - CORS allowlists,
 - security response headers,
 - parameterized SQLAlchemy queries,
 - shell-free subprocess argument lists,
-- loopback-only Nuclei target validation,
+- loopback-only Nuclei targets,
 - explicit scan approval,
 - process-group timeout and cancellation,
-- result output limits,
-- write-only integration secret handling in the documented design,
+- bounded scanner output,
 - non-root backend Docker execution,
 - digest-pinned backend and frontend base images,
-- exact Python and npm dependency resolutions.
+- exact Python dependency resolution.
 
-Formal penetration testing, public TLS qualification, live external integration testing, and compliance certification remain pending.
-
----
-
-## Docker architecture
-
-The Compose project defines three application services:
-
-| Service | Runtime |
-|---|---|
-| `postgres` | PostgreSQL 16 Alpine with a named `aegis-postgres` volume |
-| `backend` | Python 3.12 backend with Alembic startup migration and health checks |
-| `frontend` | Node build stage and nginx runtime |
-
-All host port bindings are loopback-only:
-
-- frontend: `127.0.0.1:5174`
-- backend: `127.0.0.1:8000`
-- PostgreSQL: `5432`
-
-The backend container runs Alembic upgrade before starting Uvicorn. The persistent volume must be backed up before a migration or container replacement.
+Formal penetration testing, public TLS qualification, live external integration testing, and compliance certification remain outside the verified local scope.
 
 ---
 
@@ -380,95 +390,39 @@ The backend container runs Alembic upgrade before starting Uvicorn. The persiste
 
 ---
 
-## Testing and verification
+## Docker architecture
 
-### Automated verification
+`infrastructure/docker-compose.yml` defines the dedicated `aegis-security-platform` project:
 
-| Check | Current evidence |
+| Service | Configuration |
 |---|---|
-| Backend | 70 Pytest tests passed |
-| Backend coverage | 87.20%, above the 80% gate |
-| Ruff | passed |
-| `pip check` | passed |
-| Frontend unit tests | 12 Vitest tests passed |
-| Playwright | 9 Chromium tests passed |
-| axe-core | login, dashboard, and eight major routes passed configured WCAG A/AA tag checks |
-| Oxlint | passed |
-| TypeScript | passed |
-| Vite production build | passed |
-| npm production audit | 0 vulnerabilities |
-| `pip-audit` | no known dependency vulnerabilities; the unpublished local project package could not be audited |
-| Compose configuration | passed |
-| Disposable SQLite migration | reached `f9b37cscan` |
-| Disposable PostgreSQL migration | reached `f9b37cscan` |
-| Disposable PostgreSQL dump/restore | preserved organization and asset rows and restored `f9b37cscan` |
+| `postgres` | `postgres:16-alpine`, health check, named volume |
+| `backend` | Backend image, Alembic startup upgrade, readiness health check |
+| `frontend` | Nginx production image, backend dependency, host loopback port |
 
-### Verification boundaries
+Required Compose environment values:
 
-- Source tests and disposable environments do not establish persistent production behavior.
-- The existing PostgreSQL deployment was preserved at `e2f8b6session`.
-- No live Wazuh service was tested.
-- No real Nuclei binary or authorized target was tested.
-- Formal screen-reader testing and 200% zoom testing remain manual verification gaps.
-- Production TLS, monitoring, penetration testing, backup operations in production, and release qualification remain pending.
+- `POSTGRES_PASSWORD`
+- `JWT_SECRET`
+- `AEGIS_ADMIN_EMAIL`
+- `AEGIS_ADMIN_PASSWORD`
 
-Full evidence is maintained in [TEST_EVIDENCE.md](TEST_EVIDENCE.md).
+Missing values intentionally cause Compose interpolation to fail.
 
 ---
 
-## Wazuh and Nuclei integrations
+## Prerequisites
 
-### Wazuh
-
-AEGIS contains a Wazuh adapter with:
-
-- basic authentication,
-- bearer token acquisition,
-- TLS verification configuration,
-- retry and timeout handling,
-- agent and alert retrieval methods,
-- alert normalization,
-- severity mapping,
-- source and rule provenance.
-
-Verified adapter behavior includes mock authentication, unauthorized credentials, unavailable services, timeout branches, alert normalization, and response handling.
-
-Live agent inventory and alert retrieval require an authorized Wazuh endpoint and credentials.
-
-### Nuclei
-
-AEGIS contains a constrained Nuclei execution adapter and a database-backed worker.
-
-Verified in controlled tests:
-
-- binary detection,
-- loopback-only scope validation,
-- explicit approval enforcement,
-- atomic job claims,
-- worker lease recovery,
-- subprocess timeout and process-group cancellation,
-- JSONL parsing and normalization,
-- persisted findings,
-- organization-scoped scan and finding behavior,
-- missing binary failure reporting.
-
-The Docker image does not bundle Nuclei. Real Nuclei execution requires a trusted installed binary and an explicitly authorized local target.
-
-Mock adapter tests and fake executable lifecycle tests do not prove live external integration.
-
-See [docs/INTEGRATION_STATUS.md](docs/INTEGRATION_STATUS.md) for the integration boundary.
+- Python 3.12 or newer
+- Node.js 24 or newer
+- npm
+- Docker with Docker Compose
+- Git
+- GitHub CLI is optional
 
 ---
 
 ## Installation
-
-### Prerequisites
-
-- Python 3.12+
-- Node.js 24+
-- npm
-- Docker and Docker Compose
-- Git
 
 ### Clone
 
@@ -477,7 +431,7 @@ git clone https://github.com/superscienceandtechagency/AEGIS-SECURITY-PLATFORM.g
 cd AEGIS-SECURITY-PLATFORM
 ```
 
-### Local backend
+### Backend setup
 
 ```bash
 python3 -m venv .venv
@@ -485,27 +439,28 @@ python3 -m venv .venv
 cp .env.example .env
 ```
 
-Replace placeholder values in `.env`, including `JWT_SECRET`, database settings, and demo administrator credentials. Do not commit real secrets.
+Replace placeholder values in `.env`, especially `JWT_SECRET`, database settings, and administrator credentials. Never commit `.env` or real credentials.
 
 ```bash
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Backend health:
+Health and API endpoints:
 
 ```bash
 curl --fail http://127.0.0.1:8000/health/live
 curl --fail http://127.0.0.1:8000/health/ready
+curl --fail http://127.0.0.1:8000/openapi.json
 ```
 
-OpenAPI documentation:
+OpenAPI UI:
 
 ```text
 http://127.0.0.1:8000/docs
 ```
 
-### Local frontend
+### Frontend setup
 
 ```bash
 cd frontend
@@ -517,17 +472,44 @@ Open `http://127.0.0.1:5174/`.
 
 ---
 
+## Local development commands
+
+### Backend
+
+```bash
+.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=80 -q
+.venv/bin/ruff check app tests
+.venv/bin/python -m pip check
+.venv/bin/pip-audit
+.venv/bin/alembic heads
+.venv/bin/alembic upgrade head
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+npm run test:e2e
+npm audit --omit=dev
+```
+
+The Playwright configuration supports `E2E_BASE_URL`, `E2E_ADMIN_EMAIL`, and `E2E_ADMIN_PASSWORD`. Run it only against a disposable database and intentionally controlled workflows.
+
+---
+
 ## Docker deployment
 
-AEGIS uses one dedicated Compose project and one named PostgreSQL volume.
-
-Generate an environment file outside the repository:
+Generate a restricted environment file outside the repository:
 
 ```bash
 ./scripts/generate-docker-env.sh
 ```
 
-The script creates restricted files under `/tmp` by default and prints their paths. It does not commit generated credentials.
+The script prints the generated Docker and E2E environment file locations and defaults to `/tmp/aegis-docker.env` and `/tmp/aegis-e2e.env`.
 
 Build and start:
 
@@ -537,22 +519,18 @@ docker compose --env-file /tmp/aegis-docker.env \
   -f infrastructure/docker-compose.yml up -d --build
 ```
 
-Verify services:
+Verify:
 
 ```bash
 docker compose --env-file /tmp/aegis-docker.env \
   -p aegis-security-platform \
   -f infrastructure/docker-compose.yml ps
-```
 
-Health endpoints:
-
-```bash
 curl --fail http://127.0.0.1:8000/health/live
 curl --fail http://127.0.0.1:8000/health/ready
 ```
 
-Create a pre-operation PostgreSQL backup:
+Create a PostgreSQL backup:
 
 ```bash
 AEGIS_ENV_FILE=/tmp/aegis-docker.env \
@@ -568,47 +546,141 @@ docker compose --env-file /tmp/aegis-docker.env \
   -f infrastructure/docker-compose.yml stop
 ```
 
-Do not use destructive volume or system cleanup commands. The persistent PostgreSQL volume must remain intact unless an explicit data lifecycle decision has been approved.
+Do not use destructive volume deletion, database reset, or Docker system/network/volume prune commands.
 
 <details>
-<summary><strong>Database migration deployment sequence</strong></summary>
+<summary><strong>Safe migration sequence</strong></summary>
 
-The source migration head is `f9b37cscan`. Before applying it to the existing deployment:
+Before applying `f9b37cscan` to persistent PostgreSQL:
 
-1. Create and checksum a PostgreSQL backup.
-2. Verify the backup in a disposable PostgreSQL instance.
+1. Create a PostgreSQL backup and checksum it.
+2. Restore it into a disposable PostgreSQL instance.
 3. Record the current Alembic revision and relevant row counts.
-4. Build backend and frontend images separately.
-5. Replace only the application containers after explicit approval.
-6. Verify readiness and the final `alembic current` value.
-7. Keep the persistent volume until application and data verification are complete.
+4. Build backend and frontend images without replacing running containers.
+5. Replace only application containers after explicit approval.
+6. Verify readiness and the final Alembic revision.
+7. Preserve the volume until application and data verification are complete.
 
-The existing deployment was not migrated during local implementation verification.
+The existing deployment was not migrated during local verification.
 
 </details>
 
 ---
 
-## Project status
+## Testing and verification
 
-AEGIS is not production-ready. The following labels describe the actual evidence boundary:
+### Current automated evidence
+
+| Check | Result |
+|---|---|
+| Backend suite | 70 Pytest tests passed |
+| Backend coverage | 87.20%, above the 80% threshold |
+| Ruff | passed |
+| `pip check` | passed |
+| Frontend unit suite | 12 Vitest tests passed |
+| Playwright | 9 Chromium tests passed |
+| axe-core | login, dashboard, and eight major routes passed configured WCAG A/AA tag checks |
+| Oxlint | passed |
+| TypeScript | passed |
+| Vite production build | passed |
+| npm production audit | 0 vulnerabilities |
+| `pip-audit` | no known dependency vulnerabilities; the unpublished local package could not be audited |
+| Compose configuration | passed |
+| Disposable SQLite migration | reached `f9b37cscan` |
+| Disposable PostgreSQL migration | reached `f9b37cscan` |
+| PostgreSQL dump/restore | preserved tested organization/asset rows and restored `f9b37cscan` |
+
+Full evidence is maintained in [TEST_EVIDENCE.md](TEST_EVIDENCE.md).
+
+### Verification boundaries
+
+- Source tests and disposable environments do not establish persistent production behavior.
+- The existing PostgreSQL deployment remains at `e2f8b6session` until separately approved.
+- No live Wazuh service was tested.
+- No real Nuclei binary or authorized target was tested.
+- Formal screen-reader testing and 200% zoom verification remain manual gaps.
+- Public TLS, monitoring, backup operations in production, penetration testing, and operational qualification remain pending.
+
+---
+
+## Wazuh and Nuclei integration status
+
+### Wazuh
+
+The Wazuh adapter implements:
+
+- HTTP basic authentication,
+- bearer token acquisition,
+- TLS verification configuration,
+- retry and timeout handling,
+- agent and alert retrieval methods,
+- alert normalization,
+- severity mapping,
+- source and rule provenance.
+
+Mock authentication, unauthorized credentials, timeout/unavailable branches, and alert normalization pass adapter tests.
+
+Live agent inventory and alert retrieval require an authorized Wazuh endpoint and credentials.
+
+### Nuclei
+
+The Nuclei adapter and database worker implement:
+
+- binary detection,
+- loopback-only scope validation,
+- explicit approval checks,
+- atomic job claims,
+- lease recovery,
+- subprocess timeout and process-group cancellation,
+- JSON Lines parsing,
+- normalized finding persistence,
+- missing-binary and malformed-output errors.
+
+These behaviors are verified with controlled fake executables and disposable databases. The Docker image does not bundle Nuclei.
+
+Real Nuclei verification requires a trusted installed binary and an explicitly authorized local target.
+
+See [docs/INTEGRATION_STATUS.md](docs/INTEGRATION_STATUS.md) and [docs/TECHNICAL-AUDIT.md](docs/TECHNICAL-AUDIT.md).
+
+---
+
+## Project status and known limitations
+
+AEGIS is not production-ready.
 
 | Status | Scope |
 |---|---|
-| Implemented and source-test verified | Backend APIs, database-backed authorization, role-aware UI, scan worker, controlled subprocess lifecycle, and persistence |
-| Automated-test verified | 70 backend tests, 87.20% coverage, 12 Vitest tests, 9 Playwright tests, axe route checks, lint, build, and dependency audits |
-| Disposable-environment verified | SQLite and PostgreSQL migrations, dump/restore behavior, Docker builds, and browser workflows |
-| Integration pending | Live Wazuh service and live Nuclei binary/authorized target |
-| Production deployment pending | Persistent migration approval, public TLS, monitoring, backup operations, penetration testing, and operational qualification |
-| Manual verification pending | Named screen-reader testing and 200% browser zoom |
+| Implemented and source-test verified | Backend APIs, database-backed authorization, role-aware UI, scan worker, controlled subprocess lifecycle, persistence |
+| Automated-test verified | Backend, frontend, browser, accessibility, lint, build, and dependency checks |
+| Disposable-environment verified | SQLite/PostgreSQL migrations, SQL dump/restore, Docker builds, and browser workflows |
+| Integration pending | Live Wazuh and live Nuclei execution |
+| Persistent deployment pending | Migration approval, backup/restore operations, public TLS, monitoring, production qualification |
+| Manual verification pending | Named screen-reader testing and 200% zoom verification |
 
 Maintained status documents:
 
 - [PROJECT_STATUS.md](PROJECT_STATUS.md)
 - [IMPLEMENTATION_TRACKER.md](IMPLEMENTATION_TRACKER.md)
+- [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)
 - [TEST_EVIDENCE.md](TEST_EVIDENCE.md)
 - [BLOCKERS.md](BLOCKERS.md)
-- [Implementation roadmap](IMPLEMENTATION_ROADMAP.md)
+
+---
+
+## Repository structure
+
+```text
+app/                    FastAPI application and integration modules
+alembic/versions/       Database migration chain
+frontend/               React, TypeScript, Vitest, and Playwright frontend
+infrastructure/         Docker Compose and environment templates
+scripts/                Environment generation and PostgreSQL backup helpers
+tests/                  Backend unit, API, adapter, and worker tests
+docs/                   Architecture, API, database, security, audit, and integration docs
+docs/screenshots/       Application screenshot collections
+```
+
+This layout reflects the actual repository. It does not use a separate `backend/` directory.
 
 ---
 
@@ -618,17 +690,44 @@ Maintained status documents:
 - [API design](docs/API_DESIGN.md)
 - [Database design](docs/DATABASE_DESIGN.md)
 - [Security requirements](docs/SECURITY_REQUIREMENTS.md)
+- [UI/UX specification](docs/UI_UX_SPEC.md)
 - [Integration status](docs/INTEGRATION_STATUS.md)
 - [Technical audit](docs/TECHNICAL-AUDIT.md)
-- [UI/UX specification](docs/UI_UX_SPEC.md)
 - [Dependency inventory](docs/DEPENDENCY_INVENTORY.md)
 - [License compliance](docs/LICENSE_COMPLIANCE.md)
 - [Third-party notices](docs/THIRD-PARTY-NOTICES.md)
 
-## Repository
+---
 
-- Branch: `feature/phase5-9-implementation`
-- Latest pushed commit observed locally: `ddd32c5`
-- Repository: [superscienceandtechagency/AEGIS-SECURITY-PLATFORM](https://github.com/superscienceandtechagency/AEGIS-SECURITY-PLATFORM)
+## Contribution and Git workflow
 
-Do not commit real credentials, private keys, database files, backups, or generated `.env` secrets.
+The repository is currently on `main` and stable integration should remain branch-based.
+
+Recommended workflow:
+
+```bash
+git switch -c feature/<focused-change>
+# implement and test focused changes
+git diff --check
+git status --short
+git add <specific-files>
+git diff --cached --stat
+git diff --cached --check
+git commit -m "feat: describe the change"
+```
+
+GitHub operations should follow repository authorization. Do not push, merge, force-push, or commit secrets without explicit approval.
+
+Before committing:
+
+- do not include `.env`, database files, SQL backups, private keys, or credentials,
+- include only focused source, tests, migrations, documentation, and intentional screenshot assets,
+- verify generated directories and caches remain ignored.
+
+---
+
+## License
+
+No root license file was found in the repository. The repository should not be described as a released, licensed open-source project until an applicable license is added and reviewed.
+
+Third-party integration license notes are documented in [docs/LICENSE_COMPLIANCE.md](docs/LICENSE_COMPLIANCE.md) and [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md).
